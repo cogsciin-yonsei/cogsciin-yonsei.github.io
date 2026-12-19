@@ -21,7 +21,7 @@ jobs:
           persist-credentials: false
           path: site
       # Packed here instead of with upload-pages-artifact, so that file names do not appear in the public log.
-      - run: tar --exclude=.git --exclude=.github -cf artifact.tar -C site .
+      - run: tar --exclude=.git --exclude=.github --exclude=./README.md -cf artifact.tar -C site .
       - uses: actions/upload-artifact@v7
         with:
           name: github-pages
