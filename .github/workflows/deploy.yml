@@ -1,0 +1,32 @@
+# Publishes the site from the private repository cogsciin-yonsei/cogsciin-site.
+# Runs only when started by hand: Actions > Deploy site > Run workflow.
+name: Deploy site
+on: workflow_dispatch
+permissions:
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          repository: cogsciin-yonsei/cogsciin-site
+          ssh-key: ${{ secrets.SITE_DEPLOY_KEY }}   # read-only key of the private repository
+          persist-credentials: false
+          path: site
+      # Packed here instead of with upload-pages-artifact, so that file names do not appear in the public log.
+      - run: tar --exclude=.git --exclude=.github -cf artifact.tar -C site .
+      - uses: actions/upload-artifact@v7
+        with:
+          name: github-pages
+          path: artifact.tar
+          retention-days: 1
+          if-no-files-found: error
+      - id: deploy
+        uses: actions/deploy-pages@v5
